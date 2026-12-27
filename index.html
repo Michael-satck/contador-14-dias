@@ -58,6 +58,17 @@
 
 
 
+
+/* Cupón de premio al terminar el quiz */
+.mango-coupon{max-width:560px;margin:22px auto;padding:24px 20px;border:3px dashed #d887a8;border-radius:22px;background:linear-gradient(145deg,#fff8fb,#fff0d9);color:#713b55;text-align:center;box-shadow:0 8px 24px rgba(150,75,110,.13);position:relative}
+.mango-coupon:before,.mango-coupon:after{content:"✦";position:absolute;color:#d887a8;font-size:22px}
+.mango-coupon:before{top:12px;left:15px}.mango-coupon:after{right:15px;bottom:12px}
+.mango-coupon .coupon-kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b45f83;font-weight:800}
+.mango-coupon h3{font-size:clamp(23px,5vw,32px);margin:12px 0;color:#a94370}
+.mango-coupon .coupon-prize{font-size:21px;font-weight:800;margin:14px 0;color:#8b4b32}
+.mango-coupon .coupon-note{font-size:14px;line-height:1.55;margin:12px auto 0;max-width:390px}
+.mango-coupon .coupon-stamp{font-size:38px;margin:8px 0}
+.mango-coupon .coupon-footer{font-size:11px;letter-spacing:1px;margin-top:18px;color:#a66d84}
 </style></head><body><div class="countdown-gate" id="countdownGate"><div class="countdown-slides" id="countdownSlides" aria-hidden="true"></div><section class="countdown-panel"><div class="countdown-kicker">UNA SORPRESA ESTÁ POR COMENZAR</div><h1 class="countdown-heading">La cuenta regresiva</h1><p class="countdown-sub">Los 14 días comienzan el 1 de enero de 2027.</p><p id="testModeBanner" style="display:none;margin:10px auto 0;padding:9px 14px;max-width:420px;border:1px solid #f5b4d0;border-radius:12px;background:rgba(255,235,244,.92);color:#91365f;font-weight:800;font-size:13px;text-align:center">MODO DE PRUEBA ACTIVADO · Inicio en 15 segundos · cada sobre se desbloquea cada 8 segundos.</p><div class="countdown-grid"><div class="countdown-unit"><span class="countdown-value" id="cdDays">00</span><span class="countdown-label">DÍAS</span></div><div class="countdown-unit"><span class="countdown-value" id="cdHours">00</span><span class="countdown-label">HORAS</span></div><div class="countdown-unit"><span class="countdown-value" id="cdMinutes">00</span><span class="countdown-label">MIN</span></div><div class="countdown-unit"><span class="countdown-value" id="cdSeconds">00</span><span class="countdown-label">SEG</span></div></div><p class="countdown-foot">Quito, Ecuador · 1 de enero · 00:00</p><div class="countdown-music" style="max-width:340px;margin:18px auto 0;position:relative;z-index:3;text-align:center">
 <p style="margin:0 0 8px;color:#f3b8d0;font-size:12px;letter-spacing:1.5px;font-weight:800">MÚSICA DEL CONTADOR · PLAYLIST</p>
 <audio id="countdownBackgroundMusic" preload="auto" playsinline style="display:none"></audio>
@@ -176,9 +187,9 @@ const unlock=()=>{if(audio.paused)play();document.removeEventListener('pointerdo
   item.a.forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.className="love-quiz-option";b.textContent=label;b.addEventListener("click",()=>choose(i));options.appendChild(b);});
  }
  function choose(choice){if(answered)return;answered=true;const item=questions[index],buttons=[...options.querySelectorAll("button")];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});if(choice===item.correct){score++;feedback.textContent="¡Muy bien! 💗";}else{feedback.textContent="¡Casi! La respuesta correcta está marcada. 🌷";}next.disabled=false;}
- function finishQuiz(){saved.quizDone=true;saved.quizScore=score;save();play.hidden=true;result.hidden=false;result.innerHTML="<h3>¡Quiz completado! 💗</h3><p>Tu puntuación: <strong>"+score+" de 10</strong></p><p>¡Gracias por recordar tantos momentos de nuestra historia!</p>";}
+ function finishQuiz(){saved.quizDone=true;saved.quizScore=score;save();play.hidden=true;result.hidden=false;result.innerHTML="<h3>¡Quiz completado! 💗</h3><p>Tu puntuación: <strong>"+score+" de 10</strong></p><div class=\"mango-coupon\"><div class=\"coupon-kicker\">Cupón especial · válido para una niña muy querida</div><div class=\"coupon-stamp\">🥭🍬</div><h3>¡Felicidades, mi niña!</h3><p class=\"coupon-prize\">Has obtenido un cupón de un manguito y unas gomitas.</p><p class=\"coupon-note\">Tómale una captura a este cupón y mándaselo a tu novio para reclamarlo. 💗</p><div class=\"coupon-footer\">HECHO CON MUCHO CARIÑO ♡</div></div>";}
  start.addEventListener("click",()=>{index=0;score=0;start.hidden=true;result.hidden=true;play.hidden=false;showQuestion();});
  next.addEventListener("click",()=>{if(!answered)return;if(index<9){index++;showQuestion();}else finishQuiz();});
- if(saved.quizDone){result.hidden=false;result.innerHTML="<h3>¡Quiz completado! 💗</h3><p>Tu puntuación guardada: <strong>"+(saved.quizScore||0)+" de 10</strong></p>";start.textContent="Volver a hacer el quiz ↻";}
+ if(saved.quizDone){result.hidden=false;result.innerHTML="<h3>¡Quiz completado! 💗</h3><p>Tu puntuación guardada: <strong>"+(saved.quizScore||0)+" de 10</strong></p><div class=\"mango-coupon\"><div class=\"coupon-kicker\">Cupón especial · válido para una niña muy querida</div><div class=\"coupon-stamp\">🥭🍬</div><h3>¡Felicidades, mi niña!</h3><p class=\"coupon-prize\">Has obtenido un cupón de un manguito y unas gomitas.</p><p class=\"coupon-note\">Tómale una captura a este cupón y mándaselo a tu novio para reclamarlo. 💗</p><div class=\"coupon-footer\">HECHO CON MUCHO CARIÑO ♡</div></div>";start.textContent="Volver a hacer el quiz ↻";}
 })();
 </script></body></html>
