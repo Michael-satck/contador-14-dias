@@ -287,7 +287,7 @@ const unlock=()=>{if(audio.paused)play();document.removeEventListener('pointerdo
  }
  function startLevel(){level=Math.min(2,Math.floor(total/5));collectedInLevel=total%5;buildLevel();resetPlayer();action.hidden=true;final.hidden=true;surprise.hidden=true;running=true;updateHud();status.textContent="Salta sobre los bloques y recoge los 5 corazones. 💗";draw();requestAnimationFrame(gameLoop);}
  function completeGame(){running=false;total=15;persist();updateHud();action.hidden=true;final.hidden=false;status.textContent="¡Los dos monitos lo consiguieron! ❤️";final.scrollIntoView({behavior:"smooth",block:"center"});}
- function initGame(){updateHud();if(total>=15){completeGame();return;}if(!hearts.length)makeHearts();draw();if(!canvas.dataset.started){canvas.dataset.started="1";startLevel();}}
+ function initGame(){updateHud();if(total>=15){completeGame();return;}if(!canvas.dataset.started){canvas.dataset.started="1";startLevel();}else{buildLevel();resetPlayer();draw();}}
  action.addEventListener("click",()=>{if(total>=15){completeGame();return;}if(total%5===0&&total>0){startLevel();}else startLevel();});
  function keyDown(e){if(["ArrowLeft","ArrowRight","ArrowUp"," ","a","A","d","D","w","W"].includes(e.key)){e.preventDefault();}if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=true;if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=true;if(e.key==="ArrowUp"||e.key===" "||e.key==="w"||e.key==="W")keys.jump=true;}
  function keyUp(e){if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=false;if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=false;}
