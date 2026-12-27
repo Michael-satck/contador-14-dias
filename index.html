@@ -154,7 +154,10 @@ const playlist=[
 {title:"Hecha Pa' Mi — Boza",src:"audio/cancion-02.mp3"},
 {title:"YOKO — Álvaro Díaz",src:"audio/cancion-03.mp3"},
 {title:"Morfina — HUMBE",src:"audio/cancion-04.mp3"},
-{title:"Amor — Emmanuel Cortes",src:"audio/cancion-05.mp3"}];
+{title:"Amor — Emmanuel Cortes",src:"audio/cancion-05.mp3"},
+{title:"Neo Roneo — rusowsky & LATIN MAFIA",src:"audio/rusowsky & LATIN MAFIA - neo roneo - Exitos Planeta MX.mp3"},
+{title:"Labios de Cereza — T3R Elemento",src:"audio/Labios de Cereza 2 - (Video Oficial) - T3R Elemento - DEL Records 2024 - DEL Records.mp3"},
+{title:"Niña Bonita — Chino & Nacho",src:"audio/cancion-03.mp3"}];
 for(let i=playlist.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[playlist[i],playlist[j]]=[playlist[j],playlist[i]];}
 let index=0;function update(){if(audio.paused){button.textContent='♪ Activar música';if(status)status.textContent='Si el navegador bloqueó el inicio automático, toca Activar música.';}else{button.textContent='Ⅱ Pausar música';if(status)status.textContent='♪ Reproduciendo: '+playlist[index].title;}}
 async function play(){try{if(!audio.src)audio.src=playlist[index].src;await audio.play();update();}catch(e){update();}}
