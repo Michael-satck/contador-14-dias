@@ -36,14 +36,23 @@ jobs:
           git show 'FETCH_HEAD:project-files (1).zip' > /tmp/unico-y-especial-source.zip
           mkdir -p /tmp/unico-y-especial-source
           unzip -q /tmp/unico-y-especial-source.zip -d /tmp/unico-y-especial-source
+          echo "Contenido del ZIP:"
+          unzip -Z1 /tmp/unico-y-especial-source.zip | head -80
           GAME_DIR="$(find /tmp/unico-y-especial-source -name package.json -not -path '*/node_modules/*' -print -quit | xargs -r dirname)"
-          if [ -z "$GAME_DIR" ]; then
-            echo "No se encontró package.json dentro del ZIP del juego."
+          STATIC_INDEX="$(find /tmp/unico-y-especial-source -name index.html -not -path '*/node_modules/*' -print -quit)"
+          if [ -n "$GAME_DIR" ]; then
+            echo "BUILD_MODE=vite" >> "$GITHUB_ENV"
+            echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
+          elif [ -n "$STATIC_INDEX" ]; then
+            echo "BUILD_MODE=static" >> "$GITHUB_ENV"
+            echo "STATIC_DIR=$(dirname "$STATIC_INDEX")" >> "$GITHUB_ENV"
+          else
+            echo "El ZIP no contiene package.json ni index.html."
             exit 1
           fi
-          echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
 
       - name: Build game for the website subfolder
+        if: env.BUILD_MODE == 'vite'
         run: |
           cd "$GAME_DIR"
           npm install --no-audit --no-fund
@@ -54,7 +63,11 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/game"
           find "$GITHUB_WORKSPACE/game" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          cp -a "$GAME_DIR/dist/." "$GITHUB_WORKSPACE/game/"
+          if [ "$BUILD_MODE" = "vite" ]; then
+            cp -a "$GAME_DIR/dist/." "$GITHUB_WORKSPACE/game/"
+          else
+            cp -a "$STATIC_DIR/." "$GITHUB_WORKSPACE/game/"
+          fi
           test -f "$GITHUB_WORKSPACE/game/index.html"
 
       - name: Commit built game to the Pages branch
