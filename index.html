@@ -197,4 +197,13 @@ const unlock=()=>{if(audio.paused)play();document.removeEventListener('pointerdo
  next.addEventListener("click",()=>{if(!answered)return;if(index<9){index++;showQuestion();}else finishQuiz();});
  if(saved.quizDone){result.hidden=false;result.innerHTML="<h3>¡Quiz completado! 💗</h3><p>Tu puntuación guardada: <strong>"+(saved.quizScore||0)+" de 10</strong></p><div class=\"mango-coupon\"><div class=\"coupon-kicker\">Cupón especial · válido para una niña muy querida</div><div class=\"coupon-stamp\">🥭🍬</div><h3>¡Felicidades, mi niña!</h3><p class=\"coupon-prize\">Has obtenido un cupón de un manguito y unas gomitas.</p><p class=\"coupon-note\">Tómale una captura a este cupón y mándaselo a tu novio para reclamarlo. 💗</p><div class=\"coupon-footer\">HECHO CON MUCHO CARIÑO ♡</div></div>";start.textContent="Volver a hacer el quiz ↻";}
 })();
-</script></body></html>
+</script>
+<!-- Acceso independiente al juego Único y Especial -->
+<style>
+#btn-unico-especial{position:fixed;right:22px;bottom:22px;z-index:99999;display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#ff5b9b,#d82e78);color:#fff;font:800 15px/1.1 system-ui,sans-serif;letter-spacing:.08em;text-decoration:none;box-shadow:0 8px 28px #9b245866;transition:transform .18s,box-shadow .18s}
+#btn-unico-especial:hover{transform:translateY(-3px);box-shadow:0 12px 34px #9b245899}
+@media(max-width:600px){#btn-unico-especial{right:14px;bottom:14px;padding:13px 18px;font-size:13px}}
+</style>
+<a id="btn-unico-especial" href="./pruebas/playground-unico-y-especial.html" target="_blank" rel="noopener noreferrer" aria-label="Jugar Único y Especial">▶ JUGAR · ÚNICO Y ESPECIAL</a>
+
+</body></html>
