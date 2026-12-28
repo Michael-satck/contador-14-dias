@@ -12,13 +12,14 @@ permissions:
 
 concurrency:
   group: embedded-game-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout website
+        timeout-minutes: 3
         uses: actions/checkout@v4
         with:
           ref: main
