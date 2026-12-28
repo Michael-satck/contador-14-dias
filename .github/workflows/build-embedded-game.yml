@@ -1,0 +1,71 @@
+name: Build embedded game
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "game/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: embedded-game-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Get the exported game source
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin prueba-playground
+          git show 'FETCH_HEAD:project-files (1).zip' > /tmp/unico-y-especial-source.zip
+          mkdir -p /tmp/unico-y-especial-source
+          unzip -q /tmp/unico-y-especial-source.zip -d /tmp/unico-y-especial-source
+          GAME_DIR="$(find /tmp/unico-y-especial-source -name package.json -not -path '*/node_modules/*' -print -quit | xargs -r dirname)"
+          if [ -z "$GAME_DIR" ]; then
+            echo "No se encontró package.json dentro del ZIP del juego."
+            exit 1
+          fi
+          echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
+
+      - name: Build game for the website subfolder
+        run: |
+          cd "$GAME_DIR"
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Publish built game files into /game
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/game"
+          find "$GITHUB_WORKSPACE/game" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          cp -a "$GAME_DIR/dist/." "$GITHUB_WORKSPACE/game/"
+          test -f "$GITHUB_WORKSPACE/game/index.html"
+
+      - name: Commit built game to the Pages branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f game
+          if git diff --cached --quiet; then
+            echo "El juego no tuvo cambios; no hace falta un commit."
+          else
+            git commit -m "Build embedded game [skip ci]"
+            git push origin main
+          fi
