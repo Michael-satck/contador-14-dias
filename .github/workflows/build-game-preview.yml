@@ -1,0 +1,52 @@
+name: Build game preview
+on:
+  push:
+    branches: [prueba-playground]
+    paths:
+      - 'project-files.zip'
+      - '.github/workflows/build-game-preview.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Extract exported Playground project
+        run: |
+          test -f project-files.zip
+          unzip -oq project-files.zip -d game-src
+          cp game-src/index.tsx ./index.tsx
+          cp game-src/App.tsx ./App.tsx
+          cp -R game-src/components ./components
+          cp -R game-src/utils ./utils
+          cp -R game-src/assets ./assets 2>/dev/null || true
+          cp -R game-src/* ./
+          cat > package.json <<'EOF'
+          {"name":"unico-y-especial","private":true,"version":"1.0.0","type":"module","scripts":{"build":"vite build"},"dependencies":{"@vitejs/plugin-react":"latest","vite":"latest","typescript":"latest","react":"latest","react-dom":"latest","lucide-react":"latest","tailwindcss":"^3.4.17","postcss":"^8.4.49","autoprefixer":"^10.4.20"}}
+          EOF
+          cat > index.html <<'EOF'
+          <!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Único y Especial</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/index.tsx"></script></body></html>
+          EOF
+          cat > vite.config.ts <<'EOF'
+          import { defineConfig } from 'vite'; import react from '@vitejs/plugin-react'; export default defineConfig({plugins:[react()],base:'./'});
+          EOF
+          cat > postcss.config.js <<'EOF'
+          export default {plugins:{tailwindcss:{},autoprefixer:{}}};
+          EOF
+          cat > tailwind.config.js <<'EOF'
+          export default {content:['./index.html','./**/*.{js,ts,jsx,tsx}'],theme:{extend:{}},plugins:[]};
+          EOF
+          cat > styles.css <<'EOF'
+          @tailwind base; @tailwind components; @tailwind utilities; html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}
+          EOF
+          sed -i '1i import "./styles.css";' index.tsx
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unico-y-especial-dist
+          path: dist/
