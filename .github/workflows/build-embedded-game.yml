@@ -29,36 +29,68 @@ jobs:
         with:
           node-version: 22
 
-      - name: Get the exported game source
+      - name: Get game source
         shell: bash
         run: |
           git fetch --no-tags --depth=1 origin prueba-playground
-          git show 'FETCH_HEAD:project-files (1).zip' > /tmp/unico-y-especial-source.zip
-          mkdir -p /tmp/unico-y-especial-source
-          unzip -q /tmp/unico-y-especial-source.zip -d /tmp/unico-y-especial-source
-          echo "Contenido del ZIP:"
-          unzip -Z1 /tmp/unico-y-especial-source.zip | head -80
-          GAME_DIR="$(find /tmp/unico-y-especial-source -name package.json -not -path '*/node_modules/*' -print -quit | xargs -r dirname)"
-          STATIC_INDEX="$(find /tmp/unico-y-especial-source -name index.html -not -path '*/node_modules/*' -print -quit)"
+          git show 'FETCH_HEAD:project-files (1).zip' > /tmp/game-source.zip
+          mkdir -p /tmp/game-source
+          unzip -q /tmp/game-source.zip -d /tmp/game-source
+          GAME_DIR="$(find /tmp/game-source -name package.json -not -path '*/node_modules/*' -print -quit | xargs -r dirname)"
+          STATIC_INDEX="$(find /tmp/game-source -name index.html -not -path '*/node_modules/*' -print -quit)"
           if [ -n "$GAME_DIR" ]; then
             echo "BUILD_MODE=vite" >> "$GITHUB_ENV"
             echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
           elif [ -n "$STATIC_INDEX" ]; then
             echo "BUILD_MODE=static" >> "$GITHUB_ENV"
             echo "STATIC_DIR=$(dirname "$STATIC_INDEX")" >> "$GITHUB_ENV"
+          elif find /tmp/game-source -maxdepth 3 -name index.tsx -print -quit | grep -q . && find /tmp/game-source -maxdepth 3 -name App.tsx -print -quit | grep -q .; then
+            GAME_DIR="$(find /tmp/game-source -maxdepth 3 -name index.tsx -print -quit | xargs dirname)"
+            echo "Preparando proyecto Vite desde el código fuente de Playground en $GAME_DIR"
+            cat > "$GAME_DIR/package.json" <<'EOF'
+          {
+            "private": true,
+            "type": "module",
+            "scripts": { "build": "vite build" },
+            "dependencies": {
+              "@vitejs/plugin-react": "latest",
+              "vite": "latest",
+              "typescript": "latest",
+              "react": "latest",
+              "react-dom": "latest",
+              "lucide-react": "latest"
+            }
+          }
+          EOF
+            cat > "$GAME_DIR/vite.config.js" <<'EOF'
+          import { defineConfig } from 'vite';
+          import react from '@vitejs/plugin-react';
+          export default defineConfig({ plugins: [react()], base: './', build: { outDir: 'dist', assetsDir: 'assets' } });
+          EOF
+            cat > "$GAME_DIR/index.html" <<'EOF'
+          <!doctype html>
+          <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Único y Especial</title></head><body style="margin:0"><div id="root"></div><script type="module" src="./index.tsx"></script></body></html>
+          EOF
+            if [ -d "$GAME_DIR/assets" ]; then
+              mkdir -p "$GAME_DIR/public"
+              cp -a "$GAME_DIR/assets" "$GAME_DIR/public/assets"
+            fi
+            echo "BUILD_MODE=vite" >> "$GITHUB_ENV"
+            echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
           else
-            echo "El ZIP no contiene package.json ni index.html."
+            echo "No se encontró una exportación estática ni un proyecto React reconocible."
+            find /tmp/game-source -maxdepth 3 -type f | head -100
             exit 1
           fi
 
-      - name: Build game for the website subfolder
+      - name: Build game
         if: env.BUILD_MODE == 'vite'
         run: |
           cd "$GAME_DIR"
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Publish built game files into /game
+      - name: Publish game into website
         shell: bash
         run: |
           mkdir -p "$GITHUB_WORKSPACE/game"
@@ -69,8 +101,9 @@ jobs:
             cp -a "$STATIC_DIR/." "$GITHUB_WORKSPACE/game/"
           fi
           test -f "$GITHUB_WORKSPACE/game/index.html"
+          echo "Juego listo: $(find "$GITHUB_WORKSPACE/game" -type f | wc -l) archivos"
 
-      - name: Commit built game to the Pages branch
+      - name: Commit built game to Pages branch
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
