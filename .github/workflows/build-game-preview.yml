@@ -4,6 +4,7 @@ on:
     branches: [prueba-playground]
     paths:
       - 'project-files.zip'
+      - 'project-files (1).zip'
       - '.github/workflows/build-game-preview.yml'
   workflow_dispatch:
 jobs:
@@ -17,8 +18,10 @@ jobs:
           cache: npm
       - name: Extract exported Playground project
         run: |
-          test -f project-files.zip
-          unzip -oq project-files.zip -d game-src
+          ZIP_FILE='project-files.zip'
+          if [ ! -f "$ZIP_FILE" ]; then ZIP_FILE='project-files (1).zip'; fi
+          test -f "$ZIP_FILE"
+          unzip -oq "$ZIP_FILE" -d game-src
           cp game-src/index.tsx ./index.tsx
           cp game-src/App.tsx ./App.tsx
           cp -R game-src/components ./components
