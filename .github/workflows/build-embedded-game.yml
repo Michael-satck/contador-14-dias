@@ -37,6 +37,12 @@ jobs:
           git show 'FETCH_HEAD:project-files (1).zip' > /tmp/game-source.zip
           mkdir -p /tmp/game-source
           unzip -q /tmp/game-source.zip -d /tmp/game-source
+          # Do not publish placeholder assets from an incomplete Playground export.
+          PLACEHOLDERS="$(find /tmp/game-source/assets -type f -size 9c 2>/dev/null | wc -l)"
+          if [ "$PLACEHOLDERS" -gt 0 ]; then
+            echo "::error::El ZIP de Playground contiene $PLACEHOLDERS recursos multimedia vacíos (__MEDIA__). Se cancela la publicación para no reemplazar el juego con archivos dañados."
+            exit 1
+          fi
           GAME_DIR="$(find /tmp/game-source -name package.json -not -path '*/node_modules/*' -print -quit | xargs -r dirname)"
           STATIC_INDEX="$(find /tmp/game-source -name index.html -not -path '*/node_modules/*' -print -quit)"
           if [ -n "$GAME_DIR" ]; then
